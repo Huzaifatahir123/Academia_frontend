@@ -9,16 +9,39 @@ import {
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 
+
+
+type NavigationItem = {
+  title: string;
+  url: string;
+  icon: string;
+};
+
+type NavigationSection = {
+  title: string;
+  items: NavigationItem[];
+};
+
 interface DashboardShellProps {
   children: ReactNode;
+  navigationItems?: NavigationSection[];
+  portalLabel?: string;
+  homeHref?: string;
 }
 
 export function DashboardShell({
   children,
+  navigationItems,
+  portalLabel,
+  homeHref,
 }: DashboardShellProps) {
   return (
     <SidebarProvider defaultOpen>
-      <AppSidebar />
+      <AppSidebar
+        navigationItems={navigationItems}
+        portalLabel={portalLabel}
+        homeHref={homeHref}
+      />
 
       <SidebarInset>
         <AppHeader />

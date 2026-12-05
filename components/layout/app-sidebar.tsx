@@ -4,8 +4,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GraduationCap } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import { navigationItems } from "@/features/dashboard/config/navigation";
+import { adminNavigationItems as adminNavigationItems } from "@/features/dashboard/config/navigation";
 
 import {
   Sidebar,
@@ -20,38 +21,57 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 
-export function AppSidebar() {
+type NavigationItem = {
+  title: string;
+  url: string;
+  icon: string;
+};
+
+type NavigationSection = {
+  title: string;
+  items: NavigationItem[];
+};
+
+interface AppSidebarProps {
+  navigationItems?: NavigationSection[];
+  portalLabel?: string;
+  homeHref?: string;
+}
+
+export function AppSidebar({
+  navigationItems = adminNavigationItems,
+  portalLabel = "Administration Portal",
+  homeHref = "/admin/dashboard",
+}: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
-      {/* School branding */}
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-  size="lg"
-  tooltip="School Management"
-  render={<Link href="/dashboard" />}
->
-  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-    <GraduationCap className="size-5" />
-  </div>
+              size="lg"
+              tooltip="School Management"
+              render={<Link href={homeHref} />}
+            >
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <GraduationCap className="size-5" />
+              </div>
 
-  <div className="flex flex-col gap-0.5 leading-none">
-    <span className="font-semibold">
-      School Management
-    </span>
-    <span className="text-xs text-muted-foreground">
-      Administration Portal
-    </span>
-  </div>
-</SidebarMenuButton>
+              <div className="flex flex-col gap-0.5 leading-none">
+                <span className="font-semibold">
+                  School Management
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {portalLabel}
+                </span>
+              </div>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* Navigation */}
       <SidebarContent>
         {navigationItems.map((section) => (
           <SidebarGroup key={section.title}>
@@ -68,14 +88,16 @@ export function AppSidebar() {
                 const Icon = item.icon;
 
                 return (
-                 <SidebarMenuButton
-            isActive={isActive}
-  tooltip={item.title}
-  render={<Link href={item.url} />}
->
-  <Icon />
-  <span>{item.title}</span>
-</SidebarMenuButton>
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <Icon />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 );
               })}
             </SidebarMenu>
@@ -83,9 +105,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
 
-      {/* Reserved for account-related actions */}
       <SidebarFooter />
-
       <SidebarRail />
     </Sidebar>
   );
